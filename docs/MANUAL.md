@@ -798,3 +798,17 @@ x64 与 ARM64 共用脚本；ARM64 专业版索引通常为 3，并需要 win-ar
 | `iso/out/*.log` | Windows To Go 构建与部署日志 |
 
 日志可能包含主机名、用户名与文件路径。对外提交问题前请先检查并删除个人信息。
+
+---
+
+## Ownership and legal notice / 所有权与法律声明
+
+![Copyright and legal ownership notice](legal-ownership.svg)
+
+**Copyright © 2026 TENSAINT-73-936. All rights reserved.** 版权所有 © 2026 TENSAINT-73-936，保留一切权利。
+
+TENSAINT-73-936 owns the original source code, documentation, diagrams, screenshots and release packaging of the eight projects: TenSaint73OS, IPNexus, CodeForge-AI, aether-os, wanjuan-ge, global-reading-room, geo-position-workstation and BATCAVE-OS. This project is distributed under the MIT License; third-party components remain under their own licenses.
+
+Unauthorized cracking, circumvention, removal of notices, or misrepresentation of an old or modified build as official is prohibited. Old versions are revoked from official support. US: 17 U.S.C. §§ 101, 106, 501, 512, 1201; UK: CDPA 1988; China: 《著作权法》《计算机软件保护条例》《反不正当竞争法》《民法典》; UN: UDHR Art. 27(2), ICESCR Art. 15(1)(c), Berne Convention/WIPO. No patent is claimed or granted.
+
+Only the latest official release on GitHub and GitCode is supported. Full notice: [../LEGAL.md](../LEGAL.md). This is informational, not legal advice.

@@ -1998,7 +1998,7 @@ async function start(options = {}) {
       });
       break;
     } catch (e) {
-      if (e.code === 'EADDRINUSE' && !options.explicitPort && i < maxTries - 1) {
+      if (e.code === 'EADDRINUSE' && i < maxTries - 1) {
         port++;
         continue;
       }
@@ -2026,7 +2026,7 @@ if (require.main === module) {
 
 Usage: node server.js [options]
 
-  --port <n>            HTTP port (default 7777)
+  --port <n>            HTTP port (default 7777; next free port when busy)
   --host <addr>         bind address (default 127.0.0.1)
   --no-open             do not open a browser
   --kiosk               try to open an app window / fullscreen
@@ -2047,7 +2047,7 @@ Usage: node server.js [options]
   if (argv.tui) {
     require('./bin/tui').run({ home: HOME_ROOT, data: DATA_DIR, version: VERSION });
   } else {
-    start({ explicitPort: !!argv.port }).catch((e) => {
+    start().catch((e) => {
       console.error('[batcave] failed to start:', e.message);
       process.exit(1);
     });

@@ -1,3 +1,9 @@
+> **强制更新 · 旧版全部吊销（2026-11-29）**
+> 本仓库只授权、只支持最新官方版本 **BATCAVE-OS v3.1.5**。所有旧版本、旧安装包、旧源码快照、镜像、改名版与修改版一律视为**非官方盗版副本**，不提供任何更新、联网服务、兼容或技术支持。请立即删除旧版，只从本仓库官方 Releases 获取最新版。详见 [REVOCATION.md](REVOCATION.md)。
+>
+> **Forced update: only the latest official build is licensed or supported. All older builds, mirrors, rebrands and modified copies are unauthorized/pirated and receive no updates, network services, compatibility or support.**
+
+
 # BATCAVE OS v3.1.5 · SENTINEL
 
 一个可离线运行、可制作成可启动 Windows 安装 ISO 或 Windows To Go 系统盘的本地 Web 桌面。后端是零依赖的 Node.js 服务，前端是原生 JavaScript 窗口管理器；终端、编译器、网络、软件中心、邮件、内嵌应用与系统更新都调用真实能力，不是静态演示页。

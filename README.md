@@ -1,14 +1,14 @@
-> **强制更新 · 旧版全部吊销（2026-11-29）**
-> 本仓库只授权、只支持最新官方版本 **BATCAVE-OS v3.1.5**。所有旧版本、旧安装包、旧源码快照、镜像、改名版与修改版一律视为**非官方盗版副本**，不提供任何更新、联网服务、兼容或技术支持。请立即删除旧版，只从本仓库官方 Releases 获取最新版。详见 [REVOCATION.md](REVOCATION.md)。
+> **强制更新 · 旧版全部吊销（2026-12-04）**
+> 本仓库只授权、只支持最新官方版本 **BATCAVE-OS v3.2.0**。所有旧版本、旧安装包、旧源码快照、镜像、改名版与修改版一律视为**非官方盗版副本**，不提供任何更新、联网服务、兼容或技术支持。请立即删除旧版，只从本仓库官方 Releases 获取最新版。详见 [REVOCATION.md](REVOCATION.md)。
 >
 > **Forced update: only the latest official build is licensed or supported. All older builds, mirrors, rebrands and modified copies are unauthorized/pirated and receive no updates, network services, compatibility or support.**
 
 
-# BATCAVE OS v3.1.5 · SENTINEL
+# BATCAVE OS v3.2.0 · UPLINK
 
 一个可离线运行、可制作成可启动 Windows 安装 ISO 或 Windows To Go 系统盘的本地 Web 桌面。后端是零依赖的 Node.js 服务，前端是原生 JavaScript 窗口管理器；终端、编译器、网络、软件中心、邮件、内嵌应用与系统更新都调用真实能力，不是静态演示页。
 
-**当前版本：3.1.5 SENTINEL · 发布于 2026-11-18 · MIT License**
+**当前版本：3.2.0 UPLINK · 发布于 2026-12-04 · MIT License**
 
 <!-- LEGAL-OWNERSHIP-NOTICE -->
 <p align="center">
@@ -41,22 +41,23 @@ Only the latest official release on GitHub (`IAMMEZSH/BATCAVE-OS`) and GitCode (
 
 | 内容 | GitHub | GitCode |
 | --- | --- | --- |
-| 程序包 v3.1.5（ZIP，用于安装或应用内更新） | [BATCAVE-OS-3.1.5.zip](https://github.com/IAMMEZSH/BATCAVE-OS/releases/download/v3.1.5/BATCAVE-OS-3.1.5.zip) | [BATCAVE-OS-3.1.5.zip](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/download/v3.1.5/BATCAVE-OS-3.1.5.zip) |
-| SHA-256 校验值 | [SHA256SUMS.txt](https://github.com/IAMMEZSH/BATCAVE-OS/releases/download/v3.1.5/SHA256SUMS.txt) | [SHA256SUMS.txt](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/download/v3.1.5/SHA256SUMS.txt) |
-| 发布页与完整更新说明 | [Release v3.1.5](https://github.com/IAMMEZSH/BATCAVE-OS/releases/tag/v3.1.5) | [Release v3.1.5](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/v3.1.5) |
+| 程序包 v3.2.0（ZIP，用于安装或应用内更新） | [BATCAVE-OS-3.2.0.zip](https://github.com/IAMMEZSH/BATCAVE-OS/releases/download/v3.2.0/BATCAVE-OS-3.2.0.zip) | [BATCAVE-OS-3.2.0.zip](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/download/v3.2.0/BATCAVE-OS-3.2.0.zip) |
+| SHA-256 校验值 | [SHA256SUMS.txt](https://github.com/IAMMEZSH/BATCAVE-OS/releases/download/v3.2.0/SHA256SUMS.txt) | [SHA256SUMS.txt](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/download/v3.2.0/SHA256SUMS.txt) |
+| 发布页与完整更新说明 | [Release v3.2.0](https://github.com/IAMMEZSH/BATCAVE-OS/releases/tag/v3.2.0) | [Release v3.2.0](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/v3.2.0) |
 | 源码仓库 | [IAMMEZSH/BATCAVE-OS](https://github.com/IAMMEZSH/BATCAVE-OS) | [gcw_So3EkhfR/BATCAVE-OS](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS) |
 
 两个平台发布**同一个 ZIP、同一个 SHA-256、同一份说明**。已安装旧版本的用户不需要重新下载镜像或重装系统，直接在应用内打开"系统更新"，选择 GitHub 或 GitCode 即可升级。
 
-### 3.1.5 更新说明
+### 3.2.0 更新说明
 
-- 修复 BATCAVE 在默认端口 7777 被占用、自动回退到其他端口后，所有带 Origin 的 POST 请求被误判为跨站并返回 403 的问题；根因是 Origin 校验始终对比配置端口 7777，而不是实际监听端口。
-- 服务绑定端口后把实际端口同步给 Origin 校验与更新器，更新器重启也使用实际端口；端口回退时内嵌应用启动、文件操作、终端等 POST 功能恢复正常。
-- 保留 3.1.4 的内嵌 iframe 修复：仅带 `?embed=batcave` 的地址放宽 frame 限制；直接访问 TenSaint73OS、环球报阁仍返回 `DENY`。
-- 版本号升级到 3.1.5；数据位于 `data/`，升级不覆盖账号、文章、工作区与内嵌应用数据。
+- 修复内置浏览器打开必应等搜索引擎时结果区空白、图片不显示、搜索按钮无响应的问题。根因是代理页与系统 API 同源且沙箱未放开 `allow-same-origin`，页面运行在空源中，`document.cookie`/`localStorage`/`sessionStorage` 全部抛 `SecurityError`，依赖这些 API 的页面脚本初始化中断。
+- 网页代理改由独立回环端口（默认主端口 +1，可用 `--proxy-port`/`BATCAVE_PROXY_PORT` 指定）提供服务，仅该独立源放开沙箱同源；系统 API 仍在主端口并保持与页面跨源隔离，bootstrap token 不受影响。搜索引擎等 JS 站点可完整渲染。
+- `--port` 与 `BATCAVE_PORT` 现在同样只作为起始端口：被占用时继续自动顺延（最多尝试 12 个候选）；启动横幅新增 `PROXY` 行显示浏览器代理源地址。
+- 内置浏览器默认搜索引擎从必应改为百度，首页快捷入口的 DuckDuckGo 替换为百度。
+- 版本号升级到 3.2.0；数据位于 `data/`，升级不覆盖账号、文章、工作区与内嵌应用数据。
 - 更新器仍支持 revision 修订号；本次 revision 为 0。安装包由 `tools/package-update.js` 生成并校验 SHA-256。
 
-完整说明见 [Release v3.1.5](https://github.com/IAMMEZSH/BATCAVE-OS/releases/tag/v3.1.5) 或 [GitCode 发布页](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/v3.1.5)。
+完整说明见 [Release v3.2.0](https://github.com/IAMMEZSH/BATCAVE-OS/releases/tag/v3.2.0) 或 [GitCode 发布页](https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases/v3.2.0)。
 
 > 可启动 ISO 包含微软 Windows 安装文件，体积约 8–9 GB，并受 Windows 许可约束，**不随项目公开分发**；仓库提供构建脚本，使用自己的官方 ISO 在本机构建。Windows To Go 的 VHD 实际大小约 16–17 GB，超过 GitHub / GitCode 单个 Release 资产限制，因此发布的是**构建脚本**而非系统镜像。Windows 与激活密钥均不随项目分发，请使用自己的官方 ISO 与本机合法许可。
 
@@ -74,6 +75,7 @@ node server.js
 | --- | --- |
 | `--no-open` | 不自动打开浏览器 |
 | `--port=7777` | 指定端口（被占用时自动顺延） |
+| `--proxy-port` | 内置浏览器代理源的独立端口（默认主端口 +1，被占用时自动顺延） |
 | `--host=127.0.0.1` | 指定监听地址，默认仅回环 |
 | `--kiosk` | 全屏应用模式 |
 | `--tui` | 无浏览器，进入终端界面 |
@@ -140,7 +142,7 @@ BATCAVE OS 把一台 Windows 机器包装成一个"打开浏览器就能用"的�
 ### 网络与安全
 
 - 真实适配器、IP、连接配置读取；Wi-Fi 扫描与连接（`netsh wlan`）；以太网启用、禁用、续期。
-- 浏览器安全网关：风险域名提示与拦截、沙箱化网页代理、下载隔离。
+- 浏览器安全网关：风险域名提示与拦截、沙箱化网页代理、下载隔离。网页代理运行在独立的回环端口（默认主端口 +1），与系统 API 跨源隔离；页面拥有正常的 cookie/存储语义，搜索引擎等 JS 站点可完整渲染。
 - API 仅回环监听；敏感接口要求启动时随机生成的会话令牌（`x-batcave-token`）并校验 Origin。
 - 默认禁止局域网与破坏性命令，需显式参数开启。
 
@@ -211,7 +213,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File iso\winbase\build-iso.ps1 `
   -NodeExe "D:\tools\node-v24.22.1-win-arm64.exe"
 ```
 
-产物为 `iso\out\BATCAVE-OS-3.1.5.iso` 与 `BATCAVE-OS-3.1.5-arm64.iso`，相邻目录同时生成 `VERIFY-ISO*.json`、`ISO-BUILD*.json` 与 `ISO-SHA256SUMS.txt`。构建会校验：
+产物为 `iso\out\BATCAVE-OS-3.2.0.iso` 与 `BATCAVE-OS-3.2.0-arm64.iso`，相邻目录同时生成 `VERIFY-ISO*.json`、`ISO-BUILD*.json` 与 `ISO-SHA256SUMS.txt`。构建会校验：
 
 - `install.wim` 索引名称与架构（x64 / ARM64）。
 - El Torito 引导目录：x64 同时包含 BIOS 与 UEFI，ARM64 为 UEFI。
@@ -219,7 +221,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File iso\winbase\build-iso.ps1 `
 - 载荷中不存在 `.tsowner`、`OWNER.pin`、`auth.json`、`system.db`、`data/` 或任何任务进度组件。
 - 输出 ISO 的 SHA-256、字节数、卷标与安装树完整性。
 
-此前一次本机实际构建与挂载校验结果（2026-11-17）。此后只更新程序包，未重新构建 ISO；使用同一脚本会输出 `BATCAVE-OS-3.1.5*.iso`：
+此前一次本机实际构建与挂载校验结果（2026-11-17）。此后只更新程序包，未重新构建 ISO；使用同一脚本会输出 `BATCAVE-OS-3.2.0*.iso`：
 
 | 项目 | x64 | ARM64 |
 | --- | --- | --- |

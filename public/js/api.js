@@ -167,7 +167,8 @@
     },
 
     proxyUrl(url, reader, grant, incognito) {
-      return '/api/proxy?url=' + enc(url) + (reader ? '&mode=reader' : '') + (grant ? '&grant=' + enc(grant) : '') + (incognito ? '&incog=1' : '');
+      const origin = BOOT.proxyOrigin || '';
+      return origin + '/api/proxy?url=' + enc(url) + (reader ? '&mode=reader' : '') + (grant ? '&grant=' + enc(grant) : '') + (incognito ? '&incog=1' : '');
     },
 
     urlCheck(url) { return request('/api/urlcheck?' + qs({ url })); },

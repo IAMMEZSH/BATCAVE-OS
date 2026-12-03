@@ -23,10 +23,10 @@ const update = require('./lib/update');
 const appUpdates = require('./lib/app-updates');
 const releaseFeed = require('./lib/release-feed');
 
-const VERSION = '3.1.5';
+const VERSION = '3.2.0';
 const REVISION = 0;
-const BUILD = '2026-11-18';
-const CODENAME = 'SENTINEL';
+const BUILD = '2026-12-04';
+const CODENAME = 'UPLINK';
 const IS_WIN = process.platform === 'win32';
 const IS_LINUX = process.platform === 'linux';
 const PUBLIC = path.join(__dirname, 'public');
@@ -44,10 +44,12 @@ function parseArgs(argv) {
     else if (a === '--allow-local-net') out.allowLocalNet = true;
     else if (a === '--allow-destructive') out.allowDestructive = true;
     else if (a.startsWith('--port=')) out.port = a.slice(7);
+    else if (a.startsWith('--proxy-port=')) out.proxyPort = a.slice(13);
     else if (a.startsWith('--host=')) out.host = a.slice(7);
     else if (a.startsWith('--home=')) out.home = a.slice(7);
     else if (a.startsWith('--data=')) out.data = a.slice(7);
     else if (a === '--port') out.port = argv[++i];
+    else if (a === '--proxy-port') out.proxyPort = argv[++i];
     else if (a === '--host') out.host = argv[++i];
     else if (a === '--home') out.home = argv[++i];
     else if (a === '--data') out.data = argv[++i];
@@ -58,6 +60,7 @@ function parseArgs(argv) {
 
 const argv = parseArgs(process.argv.slice(2));
 let PORT = Number(process.env.BATCAVE_PORT || argv.port || 7777);
+let PROXY_PORT = Number(process.env.BATCAVE_PROXY_PORT || argv.proxyPort || 0);
 const HOST = process.env.BATCAVE_HOST || argv.host || '127.0.0.1';
 const OPEN_BROWSER = argv.open === false ? false : !argv.tui;
 const KIOSK = !!argv.kiosk;
@@ -193,7 +196,7 @@ function neofetch() {
     paint('        ▄▄▄▄▄       ▄▄▄▄▄', A.cyan),
     paint('     ▄███████▄   ▄███████▄', A.cyan),
     paint('    ███████████ ███████████', A.cyan + A.bold),
-    paint('   ███████ ', A.cyan) + paint(' SENTINEL ', A.rose + A.bold) + paint(' ███████', A.cyan),
+    paint('   ███████ ', A.cyan) + paint(' UPLINK ', A.rose + A.bold) + paint(' ███████', A.cyan),
     paint('    ▀█████████ █████████▀', A.cyan),
     paint('      ▀█████▀   ▀█████▀', A.cyan),
     paint('         ▀▀       ▀▀', A.cyan)
@@ -218,7 +221,7 @@ function neofetch() {
 
 function aboutText() {
   return [
-    paint('BATCAVE OS // SENTINEL', A.cyan + A.bold),
+    paint('BATCAVE OS // UPLINK', A.cyan + A.bold),
     `version ${VERSION}${REVISION ? ' r' + REVISION : ''}  ·  build ${BUILD}  ·  ${CODENAME}`,
     '',
     'An unofficial fan-made cyber desktop, inspired by a certain nocturnal detective.',
@@ -1157,11 +1160,14 @@ function injectBaseAndSanitize(html, baseHref, mode) {
   return out;
 }
 
-async function handleProxy(req, res, u) {
+async function handleProxy(req, res, u, opts = {}) {
   const target = u.searchParams.get('url');
   const mode = u.searchParams.get('mode') === 'reader' ? 'reader' : 'iframe';
   const incognito = u.searchParams.get('incog') === '1';
   const grant = u.searchParams.get('grant') || '';
+  // 独立代理源（独立端口）才放开同源沙箱，让远程页拥有正常的存储/cookie 语义；
+  // 主应用源上绝不放开，否则远程页可与应用同源并读取 bootstrap token。
+  const sandboxFlags = 'sandbox allow-scripts allow-forms allow-popups allow-downloads allow-modals' + (opts.allowSameOrigin ? ' allow-same-origin' : '');
   if (!target) return sendJSON(res, 400, { error: 'missing url' });
   let url;
   try { url = new URL(target); } catch { return sendJSON(res, 400, { error: 'invalid url' }); }
@@ -1207,7 +1213,7 @@ async function handleProxy(req, res, u) {
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
-        'Content-Security-Policy': "sandbox allow-scripts allow-forms allow-popups allow-downloads allow-modals; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; img-src * data: blob:; font-src * data:; media-src * data: blob:; connect-src *;"
+        'Content-Security-Policy': sandboxFlags + "; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; img-src * data: blob:; font-src * data:; media-src * data: blob:; connect-src *;"
       });
       res.end(html);
       return;
@@ -1216,7 +1222,7 @@ async function handleProxy(req, res, u) {
       'Content-Type': ctype,
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': 'sandbox'
+      'Content-Security-Policy': sandboxFlags
     };
     res.writeHead(200, headers);
     res.end(buf);
@@ -1480,6 +1486,22 @@ async function buildBoot() {
     startedAt: Date.now()
   };
   return BOOT;
+}
+
+function createProxyServer() {
+  return http.createServer(async (req, res) => {
+    let url;
+    try { url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`); }
+    catch { return sendJSON(res, 400, { error: 'bad request' }); }
+    try {
+      if (url.pathname === '/api/proxy' && (req.method === 'GET' || req.method === 'HEAD')) {
+        return handleProxy(req, res, url, { allowSameOrigin: true });
+      }
+      return sendJSON(res, 404, { error: 'not found' });
+    } catch (e) {
+      return sendJSON(res, 500, { error: e.message });
+    }
+  });
 }
 
 async function createServer() {
@@ -1955,12 +1977,13 @@ async function createServer() {
   return server;
 }
 
-function banner(port) {
+function banner(port, proxyPort) {
   const info = bridge.getInfo();
   const modeLine = info.modes.map(m => m.label + (m.available ? '' : ' [off]')).join(' · ');
   const linux = info.linuxAvailable
     ? paint(IS_LINUX ? 'ONLINE (native)' : 'ONLINE (WSL: ' + info.wsl + ')', A.mint)
     : paint('OFFLINE — ISO/WSL only', A.amber);
+  const proxyLine = proxyPort ? 'http://' + (HOST === '0.0.0.0' ? '127.0.0.1' : HOST) + ':' + proxyPort : 'off';
   return [
     '',
     paint('  ▄▄▄▄▄       ▄▄▄▄▄', A.cyan),
@@ -1971,6 +1994,7 @@ function banner(port) {
     paint('      ▀██ ██▀', A.cyan),
     '',
     '  ' + paint('URL    ', A.ice) + paint('http://' + HOST + ':' + port, A.cyan + A.bold),
+    '  ' + paint('PROXY  ', A.ice) + paint(proxyLine, A.gray) + paint('  ·  isolated browser origin', A.gray),
     '  ' + paint('MODES  ', A.ice) + modeLine,
     '  ' + paint('LINUX  ', A.ice) + linux,
     '  ' + paint('HOME   ', A.ice) + HOME_ROOT,
@@ -2007,9 +2031,32 @@ async function start(options = {}) {
   }
   PORT = port;
   update.configure({ port });
+  let proxyPort = PROXY_PORT || port + 1;
+  let proxyServer;
+  for (let i = 0; i < maxTries; i++) {
+    proxyServer = createProxyServer();
+    try {
+      await new Promise((resolve, reject) => {
+        const onError = (err) => { proxyServer.off('listening', onListening); reject(err); };
+        const onListening = () => { proxyServer.off('error', onError); resolve(); };
+        proxyServer.once('error', onError);
+        proxyServer.once('listening', onListening);
+        proxyServer.listen(proxyPort, HOST);
+      });
+      break;
+    } catch (e) {
+      if (e.code === 'EADDRINUSE' && i < maxTries - 1) {
+        proxyPort++;
+        continue;
+      }
+      throw e;
+    }
+  }
+  PROXY_PORT = proxyPort;
+  BOOT.proxyOrigin = `http://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${proxyPort}`;
   const url = `http://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${port}/`;
   releaseFeed.startWatching();
-  console.log(banner(port));
+  console.log(banner(port, proxyPort));
   process.on('exit', () => { try { embedded.stopAll(); } catch (e) { /* children already gone */ } });
   process.on('SIGINT', () => process.exit(0));
   process.on('SIGTERM', () => process.exit(0));
@@ -2027,6 +2074,7 @@ if (require.main === module) {
 Usage: node server.js [options]
 
   --port <n>            HTTP port (default 7777; next free port when busy)
+  --proxy-port <n>      isolated browser-proxy origin port (default main port + 1)
   --host <addr>         bind address (default 127.0.0.1)
   --no-open             do not open a browser
   --kiosk               try to open an app window / fullscreen

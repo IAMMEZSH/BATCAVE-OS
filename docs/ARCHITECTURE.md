@@ -97,11 +97,11 @@ data/updates/staging-*  → validateStaging → transaction.json → 原子替�
 ```json
 {
   "schema": 1,
-  "version": "3.1.5",
+  "version": "3.2.0",
   "revision": 0,
-  "build": "2026-11-18",
-  "codename": "SENTINEL",
-  "released": "2026-11-18",
+  "build": "2026-12-04",
+  "codename": "UPLINK",
+  "released": "2026-12-04",
   "notes": "面向用户的中文更新说明",
   "notesUrls": { "github": "...", "gitcode": "..." },
   "assets": {

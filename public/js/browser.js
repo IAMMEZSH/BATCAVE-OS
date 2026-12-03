@@ -13,7 +13,7 @@
     { name: 'Example', sub: 'SANDBOX TEST', url: 'https://example.com', icon: 'browser', color: '#9aa8b5' },
     { name: 'Internet Archive', sub: 'ARCHIVE', url: 'https://archive.org', icon: 'files', color: '#9b8cff' },
     { name: 'MDN', sub: 'DEV DOCS', url: 'https://developer.mozilla.org', icon: 'notes', color: '#8fb4c2' },
-    { name: 'DuckDuckGo', sub: 'SEARCH', url: 'https://duckduckgo.com', icon: 'search', color: '#ffb020' }
+    { name: 'Baidu', sub: 'SEARCH', url: 'https://www.baidu.com', icon: 'search', color: '#4e6ef2' }
   ];
 
   function normalizeUrl(input) {
@@ -21,7 +21,7 @@
     if (!s) return '';
     if (/^https?:\/\//i.test(s)) return s;
     if (/^[\w.-]+\.[a-z]{2,}(?::\d+)?(?:[/?#].*)?$/i.test(s)) return 'https://' + s;
-    return 'https://www.bing.com/search?q=' + encodeURIComponent(s);
+    return 'https://www.baidu.com/s?wd=' + encodeURIComponent(s);
   }
 
   function createBrowser(body, win, params) {
@@ -68,7 +68,7 @@
               '<div class="quick-links">' +
                 LINKS.map((l, i) => '<button class="ql" data-link="' + i + '"><span class="app-ico" style="--iaccent:' + l.color + '">' + U.icon(l.icon) + '</span><div><b>' + U.esc(l.name) + '</b><span>' + U.esc(l.sub) + '</span></div></button>').join('') +
               '</div>' +
-              '<p class="browser-note">任何网络可达的站点都可访问。明文 HTTP、本机/私有网段、仿冒风险域名会先被阻止并列出原因，只有你明确授权后才进入。<br>远程页面无法访问本机 API；网站内容不由本系统背书。</p>' +
+              '<p class="browser-note">任何网络可达的站点都可访问。明文 HTTP、本机/私有网段、仿冒风险域名会先被阻止并列出原因，只有你明确授权后才进入。<br>页面运行在独立回环源中，与系统 API 隔离，网站内容不由本系统背书。</p>' +
             '</div>' +
           '</div>' +
           '<div class="loading-screen hidden" style="position:absolute;inset:0;display:grid;place-items:center;background:#040a0e;z-index:4;color:var(--dim);font-family:var(--mono);font-size:10px"><span><span class="term-spinner"></span>CONNECTING TO REMOTE SIGNAL…</span></div>' +
@@ -91,6 +91,11 @@
     const app = $('.browser-app', body);
     const home = $('.browser-home', body);
     const frame = $('.browser-frame', body);
+    // 仅当代理运行在独立回环源（独立端口）时才允许沙箱同源：
+    // 远程页面由此获得正常的 cookie/存储语义，同时与主应用源保持跨源隔离。
+    if (BC.BOOT && BC.BOOT.proxyOrigin) {
+      frame.setAttribute('sandbox', frame.getAttribute('sandbox') + ' allow-same-origin');
+    }
     const loading = $('.loading-screen', body);
     const urlInput = $('.browser-url input', body);
     const homeInput = $('.browser-search input', body);

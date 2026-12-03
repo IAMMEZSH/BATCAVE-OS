@@ -1,12 +1,12 @@
 # 强制更新与旧版吊销公告
 
-**生效日期：2026-11-29**  
+**生效日期：2026-12-04**  
 **项目：BATCAVE-OS**  
-**唯一受支持版本：v3.1.5（官方构建）**
+**唯一受支持版本：v3.2.0（官方构建）**
 
 ## 1. 授权范围
 
-自本公告生效之日起，BATCAVE-OS 只授权并只支持从以下两个官方页面获取的 **v3.1.5 最新官方构建**：
+自本公告生效之日起，BATCAVE-OS 只授权并只支持从以下两个官方页面获取的 **v3.2.0 最新官方构建**：
 
 - GitHub：https://github.com/IAMMEZSH/BATCAVE-OS/releases/latest
 - GitCode：https://gitcode.com/gcw_So3EkhfR/BATCAVE-OS/releases
@@ -26,7 +26,7 @@
 
 ## 3. 强制更新
 
-官方只维护最新版。用户必须更新到 v3.1.5 官方构建后才会获得支持。升级时保留项目的数据目录即可保留用户数据；不要从旧包中恢复程序文件。
+官方只维护最新版。用户必须更新到 v3.2.0 官方构建后才会获得支持。升级时保留项目的数据目录即可保留用户数据；不要从旧包中恢复程序文件。
 
 旧版不具备强制更新校验；官方无法远程改写已经下载到他人设备上的旧副本。因此旧版只能被吊销授权并判定为盗版，不能被视为仍受支持的官方版本。
 
@@ -41,4 +41,4 @@
 
 ## English summary
 
-Effective 2026-11-29, only the official **BATCAVE-OS v3.1.5** build is licensed and supported. Every earlier version, old package, old source snapshot, mirror, rebrand or modified copy is **revoked, unauthorized and treated as a pirated copy**, with no updates, network services, compatibility or technical support. Old builds contain no forced-update gate, so they cannot be remotely modified after download; they are simply no longer authorized or supported.
+Effective 2026-12-04, only the official **BATCAVE-OS v3.2.0** build is licensed and supported. Every earlier version, old package, old source snapshot, mirror, rebrand or modified copy is **revoked, unauthorized and treated as a pirated copy**, with no updates, network services, compatibility or technical support. Old builds contain no forced-update gate, so they cannot be remotely modified after download; they are simply no longer authorized or supported.

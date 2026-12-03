@@ -68,10 +68,25 @@
               '<div class="quick-links">' +
                 LINKS.map((l, i) => '<button class="ql" data-link="' + i + '"><span class="app-ico" style="--iaccent:' + l.color + '">' + U.icon(l.icon) + '</span><div><b>' + U.esc(l.name) + '</b><span>' + U.esc(l.sub) + '</span></div></button>').join('') +
               '</div>' +
-              '<p class="browser-note">任何网络可达的站点都可访问。明文 HTTP、本机/私有网段、仿冒风险域名会先被阻止并列出原因，只有你明确授权后才进入。<br>页面运行在独立回环源中，与系统 API 隔离，网站内容不由本系统背书。</p>' +
+              '<p class="browser-note">任何网络可达的站点都可访问。明文 HTTP、本机/私有网段、仿冒风险域名会先被阻止并列出原因，只有你明确授权后才进入。<br>其他页面运行在独立回环源或浏览器内核沙箱中，与系统 API 隔离；百度以顶层独立窗口加载，保证完整功能与原生登录态。</p>' +
             '</div>' +
           '</div>' +
           '<div class="loading-screen hidden" style="position:absolute;inset:0;display:grid;place-items:center;background:#040a0e;z-index:4;color:var(--dim);font-family:var(--mono);font-size:10px"><span><span class="term-spinner"></span>CONNECTING TO REMOTE SIGNAL…</span></div>' +
+          '<div class="browser-baidu hidden" role="region" aria-label="百度独立窗口">' +
+            '<div class="bd-card">' +
+              '<span class="bd-badge">TOP-LEVEL WINDOW</span>' +
+              '<h2>百度 · 独立窗口</h2>' +
+              '<p class="bd-sub">浏览器跟踪防护会拦截第三方嵌入的百度页面（ERR_BLOCKED_BY_CLIENT），页面侧无法绕过。为保证百度在任意浏览器、任何时候都完整可用，百度以顶层窗口加载：功能完整、登录态原生，不受嵌入限制。</p>' +
+              '<div class="bd-target" id="bdTarget"></div>' +
+              '<div class="bd-actions">' +
+                '<button class="btn primary" data-bd="focus">聚焦百度窗口</button>' +
+                '<button class="btn" data-bd="reopen">重新打开</button>' +
+                '<button class="btn" data-bd="embed">在当前窗口内尝试内嵌</button>' +
+                '<button class="btn" data-bd="close">关闭百度窗口</button>' +
+              '</div>' +
+              '<p class="bd-note">独立窗口与桌面共享浏览器的网络与登录状态。若“尝试内嵌”在当前浏览器中显示空白或错误页，请继续使用独立窗口——这是浏览器内核的安全策略，不是本系统故障。</p>' +
+            '</div>' +
+          '</div>' +
           '<div class="browser-guard hidden" role="dialog" aria-modal="true" aria-labelledby="guardTitle">' +
             '<div class="guard-card">' +
               '<span class="guard-badge">SECURITY GATE</span>' +
@@ -111,9 +126,67 @@
     const guardTarget = $('#guardTarget', body);
     const guardReasons = $('#guardReasons', body);
     const guardAllow = $('[data-g="allow"]', body);
+    const baiduPanel = $('.browser-baidu', body);
+    const bdTarget = $('#bdTarget', body);
+    const bdFocus = $('[data-bd="focus"]', body);
+    let baiduWin = null;
+    let baiduEmbedded = false;
 
     function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ''; }
     function modeLabel() { return (incognito ? 'INCOGNITO · ' : '') + (reader ? 'READER · SANITIZED' : 'IFRAME · SANDBOX'); }
+    // 百度系对服务端抓取有反爬降级（验证页/骨架屏），其页面允许被嵌入，
+    // 因此这类目标交由浏览器内核直连加载，获得真实网络栈与本机会话。
+    function isDirectTarget(u) {
+      try {
+        const h = new URL(u).hostname.toLowerCase();
+        return h === 'baidu.com' || h.endsWith('.baidu.com');
+      } catch { return false; }
+    }
+    const isBaidu = isDirectTarget;
+    function baiduFeatures() {
+      const aw = window.outerWidth || window.innerWidth || 1280;
+      const ah = window.outerHeight || window.innerHeight || 800;
+      const w = Math.max(760, Math.min(1180, Math.round(aw * 0.78)));
+      const h = Math.max(540, Math.min(860, Math.round(ah * 0.82)));
+      const left = Math.max(0, Math.round((window.screenX || 0) + (aw - w) / 2));
+      const top = Math.max(0, Math.round((window.screenY || 0) + (ah - h) / 2));
+      return 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes';
+    }
+    function updateBaiduPanel(opened, closed) {
+      bdFocus.textContent = opened ? '聚焦百度窗口' : '打开百度窗口';
+      if (closed) setStatus('WINDOW CLOSED · 点此重新打开', 'warn');
+      else if (opened) setStatus('WINDOW OPEN · 百度独立窗口', 'ok');
+    }
+    function openBaidu(target, push) {
+      let w = null;
+      try { w = window.open(target, 'batcave_baidu', baiduFeatures()); } catch { w = null; }
+      if (w) { try { w.opener = null; } catch {} baiduWin = w; }
+      pendingGate = null;
+      guard.classList.add('hidden');
+      if (push !== false) {
+        stack = stack.slice(0, index + 1);
+        if (stack[stack.length - 1] !== target) stack.push(target);
+        index = stack.length - 1;
+      }
+      current = target;
+      currentGrant = '';
+      baiduEmbedded = false;
+      home.classList.add('hidden');
+      frame.classList.add('hidden');
+      loading.classList.add('hidden');
+      baiduPanel.classList.remove('hidden');
+      bdTarget.textContent = target;
+      urlInput.value = target;
+      urlEl.textContent = target;
+      readerBtn.classList.remove('active');
+      externalBtn.disabled = false;
+      modeEl.textContent = 'TOP WINDOW · BAIDU';
+      win.setTitle('百度 · 独立窗口', 'TOP WINDOW');
+      updateBaiduPanel(!!w, false);
+      updateNav();
+      soundTap();
+      if (!w) BC.toast('浏览器拦截了弹出窗口，请点击「打开百度窗口」');
+    }
     function applyIncognito() {
       incogBtn.classList.toggle('active', incognito);
       app.classList.toggle('incognito', incognito);
@@ -132,7 +205,9 @@
       current = '';
       currentGrant = '';
       pendingGate = null;
+      baiduEmbedded = false;
       guard.classList.add('hidden');
+      baiduPanel.classList.add('hidden');
       if (push !== false) { stack = []; index = -1; }
       frame.classList.add('hidden');
       home.classList.remove('hidden');
@@ -175,6 +250,10 @@
       if (!/^https?:\/\//i.test(target)) { BC.toast('只支持 http/https 地址'); return; }
       let origin = '';
       try { origin = new URL(target).origin; } catch { BC.toast('无效地址'); return; }
+      // 百度无法可靠内嵌（跟踪防护/反爬），统一走顶层独立窗口，保证永远完整可用。
+      // 该分支在任何 await 之前，保留用户手势，确保弹窗不被拦截。
+      if (isBaidu(target) && !opts.embed) { openBaidu(target, push); return; }
+      if (opts.embed) baiduEmbedded = true;
       let grant = opts.grant || '';
       if (!opts.skipGate) {
         setStatus('CHECKING · 安全检查', 'warn');
@@ -199,6 +278,7 @@
 
     function serve(target, push, grant) {
       guard.classList.add('hidden');
+      baiduPanel.classList.add('hidden');
       pendingGate = null;
       if (push !== false) {
         stack = stack.slice(0, index + 1);
@@ -211,8 +291,9 @@
       frame.classList.remove('hidden');
       loading.classList.remove('hidden');
       urlInput.value = target;
+      const direct = !reader && !incognito && isDirectTarget(target);
       setStatus('CONNECTING', 'warn');
-      modeEl.textContent = modeLabel();
+      modeEl.textContent = direct ? 'DIRECT · SANDBOX' : modeLabel();
       readerBtn.classList.toggle('active', reader);
       externalBtn.disabled = false;
       urlEl.textContent = target;
@@ -221,7 +302,7 @@
       frameLoadTimer = setTimeout(() => {
         if (!loading.classList.contains('hidden')) { setStatus('TIMEOUT · 页面可能仍在加载', 'warn'); loading.classList.add('hidden'); }
       }, 26000);
-      frame.src = A.proxyUrl(target, reader, currentGrant, incognito) + '&_r=' + Date.now();
+      frame.src = direct ? target : A.proxyUrl(target, reader, currentGrant, incognito) + '&_r=' + Date.now();
       updateNav();
       soundTap();
     }
@@ -231,9 +312,12 @@
     function forward() { if (index < stack.length - 1) { index++; loadUrl(stack[index], false); } }
     function reload() {
       if (!current) return;
+      if (isBaidu(current) && !baiduEmbedded) { openBaidu(current, false); return; }
       loading.classList.remove('hidden');
       setStatus('RECONNECTING', 'warn');
-      frame.src = A.proxyUrl(current, reader, currentGrant, incognito) + '&_r=' + Date.now();
+      const direct = !reader && !incognito && isDirectTarget(current);
+      modeEl.textContent = direct ? 'DIRECT · SANDBOX' : modeLabel();
+      frame.src = direct ? current : A.proxyUrl(current, reader, currentGrant, incognito) + '&_r=' + Date.now();
     }
 
     async function authorizePending() {
@@ -275,6 +359,30 @@
 
     $('[data-g="allow"]', body).addEventListener('click', authorizePending);
     $('[data-g="cancel"]', body).addEventListener('click', cancelGate);
+
+    function reopenBaidu() {
+      if (!current) return;
+      const w = window.open(current, 'batcave_baidu', baiduFeatures());
+      if (w) { try { w.opener = null; } catch {} baiduWin = w; updateBaiduPanel(true, false); }
+      else setStatus('POPUP BLOCKED · 允许弹窗后重试', 'warn');
+    }
+    bdFocus.addEventListener('click', () => {
+      if (!current) return;
+      if (baiduWin && !baiduWin.closed) { try { baiduWin.focus(); } catch {} updateBaiduPanel(true, false); return; }
+      reopenBaidu();
+    });
+    $('[data-bd="reopen"]', body).addEventListener('click', reopenBaidu);
+    $('[data-bd="embed"]', body).addEventListener('click', () => {
+      if (!current) return;
+      reader = false;
+      readerBtn.classList.remove('active');
+      loadUrl(current, false, { skipGate: true, embed: true });
+    });
+    $('[data-bd="close"]', body).addEventListener('click', () => {
+      try { if (baiduWin && !baiduWin.closed) baiduWin.close(); } catch {}
+      baiduWin = null;
+      updateBaiduPanel(false, true);
+    });
 
     urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); navigate(urlInput.value); urlInput.blur(); } });
     homeInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); navigate(homeInput.value); } });

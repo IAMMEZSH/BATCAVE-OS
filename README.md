@@ -53,7 +53,7 @@ Only the latest official release on GitHub (`IAMMEZSH/BATCAVE-OS`) and GitCode (
 - 修复内置浏览器打开必应等搜索引擎时结果区空白、图片不显示、搜索按钮无响应的问题。根因是代理页与系统 API 同源且沙箱未放开 `allow-same-origin`，页面运行在空源中，`document.cookie`/`localStorage`/`sessionStorage` 全部抛 `SecurityError`，依赖这些 API 的页面脚本初始化中断。
 - 网页代理改由独立回环端口（默认主端口 +1，可用 `--proxy-port`/`BATCAVE_PROXY_PORT` 指定）提供服务，仅该独立源放开沙箱同源；系统 API 仍在主端口并保持与页面跨源隔离，bootstrap token 不受影响。搜索引擎等 JS 站点可完整渲染。
 - `--port` 与 `BATCAVE_PORT` 现在同样只作为起始端口：被占用时继续自动顺延（最多尝试 12 个候选）；启动横幅新增 `PROXY` 行显示浏览器代理源地址。
-- 内置浏览器默认搜索引擎从必应改为百度，首页快捷入口的 DuckDuckGo 替换为百度。
+- 内置浏览器默认搜索引擎从必应改为百度，首页快捷入口的 DuckDuckGo 替换为百度；百度以顶层独立窗口运行（Edge 等浏览器的跟踪防护会以 `ERR_BLOCKED_BY_CLIENT` 拦截第三方嵌入的百度页面，页面侧无法绕过），搜索、登录与全部功能原生可用。
 - 版本号升级到 3.2.0；数据位于 `data/`，升级不覆盖账号、文章、工作区与内嵌应用数据。
 - 更新器仍支持 revision 修订号；本次 revision 为 0。安装包由 `tools/package-update.js` 生成并校验 SHA-256。
 

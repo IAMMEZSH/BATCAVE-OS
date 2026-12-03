@@ -426,11 +426,18 @@
             '<div class="kv"><span>AUDIO</span><b>WebAudio 实时合成</b></div>' +
             '<div class="kv"><span>LICENSE</span><b>随附项目附带的许可证</b></div>' +
           '</div>' +
-          '<div class="danger-zone"><h4>重置本地界面配置</h4><p>清除呼号、主题、壁纸与桌面偏好，并重新载入。不会删除主目录中的文件。</p><button class="btn danger" id="setReset">清除配置并重新载入</button></div>';
+          '<div class="danger-zone"><h4>重置本地配置</h4><p>清除呼号、主题、壁纸、桌面偏好，以及终端历史、天气/日历/电台等应用数据，并重新载入。不会删除主目录中的文件、笔记与保险库。</p><button class="btn danger" id="setReset">清除配置并重新载入</button></div>';
         $('#setReset', panel).addEventListener('click', async () => {
-          const ok = await BC.ui.confirm('清除界面配置', '将删除本机浏览器中的 Batcave 设置（不含文档和笔记），然后重新载入页面。');
+          const ok = await BC.ui.confirm('清除本地配置', '将删除本机浏览器中的 Batcave 界面设置与各应用偏好（终端历史、天气、日历、电台等），并重新载入页面。文件、笔记与保险库不受影响。');
           if (!ok) return;
-          try { localStorage.removeItem('bc.settings'); } catch { }
+          try {
+            const drop = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.indexOf('bc.') === 0 && k !== 'bc.vault.blob') drop.push(k);
+            }
+            drop.forEach(k => localStorage.removeItem(k));
+          } catch { }
           location.reload();
         });
       }
